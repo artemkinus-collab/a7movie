@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>A7 Movie Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <main id="login-screen" class="login-shell">
+    <section class="login-card">
+      <div class="brand-mark">A7</div>
+      <p class="eyebrow">PRIVATE CINEMA PLATFORM</p>
+      <h1>A7 <span>Movie Studio</span></h1>
+      <p class="muted login-copy">Закрытая территория твоих фильмов.</p>
+      <form id="login-form" class="form-stack">
+        <label>Имя пользователя<input id="login-username" autocomplete="username" required placeholder="Имя пользователя"></label>
+        <label>Пароль<input id="login-password" type="password" autocomplete="current-password" required placeholder="Пароль"></label>
+        <button class="primary-button" type="submit">Войти в студию <span>↗</span></button>
+        <p id="login-message" class="form-message" role="status"></p>
+      </form>
+      <p class="security-note"><span class="lock-dot"></span> Регистрация новых пользователей закрыта</p>
+    </section>
+  </main>
+
+  <div id="app-screen" class="app-shell hidden">
+    <aside class="sidebar">
+      <a class="sidebar-brand" href="#"><span class="brand-mark small">A7</span><span>A7 <b>STUDIO</b></span></a>
+      <div class="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+      <button class="nav-item active" data-view="films"><span>▤</span> Все фильмы</button>
+      <button class="nav-item admin-only hidden" data-view="upload"><span>＋</span> Добавить фильм</button>
+      <button class="nav-item admin-only hidden" data-view="settings"><span>⚙</span> Настройки</button>
+      <div class="sidebar-bottom"><div class="online-indicator"></div><span>Закрытая студия</span></div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar">
+        <div><p class="eyebrow">A7 / LIBRARY</p><h2 id="page-title">Все фильмы</h2></div>
+        <div class="user-area"><span id="current-user" class="user-name"></span><button id="logout-button" class="ghost-button">Выйти</button></div>
+      </header>
+
+      <section id="films-view" class="view">
+        <div class="section-heading"><div><h3>Коллекция студии</h3><p class="muted">Все премьеры и проекты в одном месте.</p></div><span id="film-count" class="count-pill">0 фильмов</span></div>
+        <div class="table-wrap">
+          <div class="film-table-head"><span>ФИЛЬМ</span><span>ОПИСАНИЕ</span><span>ПРЕМЬЕРА</span><span></span></div>
+          <div id="film-list" class="film-list"><div class="empty-state"><span class="empty-icon">▧</span><b>Пока здесь тихо</b><p>Когда появятся фильмы, они будут собраны здесь.</p></div></div>
+        </div>
+      </section>
+
+      <section id="upload-view" class="view hidden">
+        <div class="section-heading"><div><h3>Новый фильм</h3><p class="muted">Добавь проект в библиотеку A7.</p></div></div>
+        <form id="upload-form" class="editor-card">
+          <label>Название фильма<input id="film-title" maxlength="120" required placeholder="Например, Последняя экспедиция"></label>
+          <label>Описание<textarea id="film-description" rows="4" maxlength="2000" placeholder="О чём этот фильм?"></textarea></label>
+          <div class="two-fields"><label>Дата выхода<input id="film-date" type="date"></label><label>Превью / постер<input id="film-poster" type="file" accept="image/*"></label></div>
+          <label class="file-drop"><span class="upload-symbol">↑</span><b>Выбери видеофайл</b><span class="muted">MP4, WebM или MOV · минимум 60 секунд</span><input id="film-video" type="file" accept="video/mp4,video/webm,video/quicktime" required></label>
+          <p id="upload-message" class="form-message" role="status"></p>
+          <button class="primary-button" type="submit">Загрузить фильм <span>↗</span></button>
+        </form>
+      </section>
+
+      <section id="settings-view" class="view hidden">
+        <div class="section-heading"><div><h3>Управление студией</h3><p class="muted">Доступ, пользователи и внешний вид.</p></div></div>
+        <div class="settings-grid">
+          <article class="settings-card"><span class="settings-icon">♙</span><h4>Аккаунты</h4><p class="muted">Создание дополнительных пользователей доступно только администратору.</p><form id="user-form" class="form-stack compact"><label>Имя пользователя<input id="new-username" required autocomplete="off"></label><label>Пароль<input id="new-password" type="password" minlength="10" required autocomplete="new-password"></label><button class="secondary-button" type="submit">Создать аккаунт</button><p id="user-message" class="form-message" role="status"></p></form></article>
+          <article class="settings-card"><span class="settings-icon">◐</span><h4>Отображение</h4><p class="muted">Настрой плотность списка и оформление библиотеки.</p><label>Плотность списка<select id="density-select"><option value="comfortable">Обычная</option><option value="compact">Компактная</option></select></label><label class="toggle-row"><span>Крупные превью</span><input id="large-preview" type="checkbox"></label><button id="save-display" class="secondary-button">Сохранить отображение</button><p id="settings-message" class="form-message" role="status"></p></article>
+        </div>
+      </section>
+    </section>
+  </div>
+
+  <dialog id="player-dialog" class="player-dialog"><button id="close-player" class="dialog-close" aria-label="Закрыть">×</button><video id="movie-player" controls playsinline></video><h3 id="player-title"></h3><p id="player-description" class="muted"></p></dialog>
+</body>
+</html>
